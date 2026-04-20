@@ -29,7 +29,7 @@ impl<K: Enum + Serialize, V: Serialize> Serialize for EnumMap<K, V> {
 impl<'de, K, V> Deserialize<'de> for EnumMap<K, V>
 where
     K: Enum + Deserialize<'de>,
-    V: Deserialize<'de>,
+    V: Deserialize<'de> + Default,
 {
     fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         if deserializer.is_human_readable() {
@@ -45,7 +45,7 @@ struct HumanReadableVisitor<K, V>(PhantomData<(K, V)>);
 impl<'de, K, V> de::Visitor<'de> for HumanReadableVisitor<K, V>
 where
     K: Enum + Deserialize<'de>,
-    V: Deserialize<'de>,
+    V: Deserialize<'de> + Default,
 {
     type Value = EnumMap<K, V>;
 
@@ -58,11 +58,10 @@ where
         while let Some((key, value)) = access.next_entry()? {
             entries[key] = Some(value);
         }
-        for value in entries.values() {
-            value
-                .as_ref()
-                .ok_or_else(|| M::Error::custom("key not specified"))?;
-        }
+        entries = entries
+            .into_iter()
+            .map(|(key, value)| (key, value.or(Some(V::default()))))
+            .collect();
         Ok(enum_map! { key => entries[key].take().unwrap() })
     }
 }
