@@ -58,11 +58,7 @@ where
         while let Some((key, value)) = access.next_entry()? {
             entries[key] = Some(value);
         }
-        entries = entries
-            .into_iter()
-            .map(|(key, value)| (key, value.or(Some(V::default()))))
-            .collect();
-        Ok(enum_map! { key => entries[key].take().unwrap() })
+        Ok(enum_map! { key => entries[key].take().unwrap_or_default() })
     }
 }
 
