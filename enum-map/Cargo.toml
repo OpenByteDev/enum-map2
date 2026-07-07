@@ -22,17 +22,21 @@ arbitrary = { version = "1.4.2", optional = true }
 borsh = { version = "1.5.7", default-features = false, optional = true }
 bytemuck = { version = "1.23.2", optional = true }
 enum-map-derive = { version = "=1.0.0-beta.1", path = "../enum-map-derive", optional = true }
+postcard = { version = "1", optional = true, features = [
+  "experimental-derive",
+] }
 serde = { version = "1.0.219", optional = true, default-features = false }
 
 [dev-dependencies]
 bincode = { version = "2.0.1", features = ["serde"] }
 enum-map-derive = { path = "../enum-map-derive" }
+postcard = { version = "1", features = ["experimental-derive", "use-std"] }
 serde = { version = "1.0.219", features = ["derive"] }
 serde_test = "1.0.177"
 serde_json = "1.0.143"
 
 [package.metadata.docs.rs]
-features = ["arbitrary", "bytemuck", "serde"]
+features = ["arbitrary", "bytemuck", "postcard_max_size", "serde"]
 
 [features]
 default = ["derive"]
@@ -41,3 +45,4 @@ borsh = ["dep:borsh"]
 bytemuck = ["dep:bytemuck"]
 derive = ["dep:enum-map-derive"]
 serde = ["dep:serde"]
+postcard_max_size = ["dep:postcard", "serde"]

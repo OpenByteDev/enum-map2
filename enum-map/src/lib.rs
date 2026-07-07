@@ -53,6 +53,8 @@ mod bytemuck;
 mod enum_map_impls;
 mod internal;
 mod iter;
+#[cfg(feature = "postcard_max_size")]
+mod postcard;
 #[cfg(feature = "serde")]
 mod serde;
 
